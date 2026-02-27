@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Gallery Section - "A Collection of Artistic Expression and Personal Stories"
  * Scroll horizontal con imágenes cinematográficas (landscape 16:9 / 21:9)
@@ -180,7 +182,7 @@ export default function Gallery() {
     return () => {
       cleanup?.();
       window.removeEventListener('resize', handleResize);
-      ScrollTrigger.getAll().forEach((st) => {
+      ScrollTrigger?.getAll().forEach((st: any) => {
         if (st.trigger === sectionRef.current) st.kill();
       });
     };

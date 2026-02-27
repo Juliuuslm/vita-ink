@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * About Section - "We Get What You're Looking For"
  * Layout asimétrico con 3 cards y animaciones scroll reveal

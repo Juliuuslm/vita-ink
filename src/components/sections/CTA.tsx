@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * CTA Section - "THE BEST"
  * Marquee vertical infinito con texto stroke (STUDIO / TATTOO alternando)

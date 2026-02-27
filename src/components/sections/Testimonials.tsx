@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Testimonials Section - Slider de testimonios de clientes
  * Autoplay cada 2 segundos con navegación manual

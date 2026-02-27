@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Contact Section - Formulario de contacto con validación
  * Grid layout con imagen decorativa y formulario

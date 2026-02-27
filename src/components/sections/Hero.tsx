@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Hero Section con columnas de imágenes con Infinite Vertical Marquee
  * Efecto automático sin vinculación al scroll - VITA-INK Tattoo Studio

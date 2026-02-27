@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Artists Section - "Meet Our Talented Artists"
  * Grid de 4 artistas con fotos y roles

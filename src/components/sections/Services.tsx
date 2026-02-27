@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Services Section - Servicios ofrecidos con layout alternado
  * 4 servicios con fondos y orden de imagen/texto alternados

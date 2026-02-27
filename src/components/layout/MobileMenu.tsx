@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Componente MobileMenu con animaciones GSAP
  * Menú hamburguesa responsive para móvil

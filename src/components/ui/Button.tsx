@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Button Component
  * Componente reutilizable de botón con variantes y tamaños
