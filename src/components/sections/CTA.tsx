@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import Button from '../ui/Button';
+import { AURORA33_URL } from '../../lib/constants';
 
 export default function CTA() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -122,7 +123,8 @@ export default function CTA() {
             <Button
               variant="primary"
               size="large"
-              href="#contact"
+              href={AURORA33_URL}
+              target="_blank"
               className="text-base md:text-lg lg:text-xl px-6 md:px-10 py-5 inline-flex items-center gap-3"
             >
               Contáctanos

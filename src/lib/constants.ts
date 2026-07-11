@@ -35,42 +35,7 @@ export const NAV_LINKS = [
   { label: 'Artistas', href: '#artists' },
   { label: 'Galería', href: '#gallery' },
   { label: 'Testimonios', href: '#testimonials' },
-] as const;
-
-// Servicios ofrecidos
-export const SERVICES = [
-  {
-    id: 'temporary',
-    title: 'Tatuajes Temporales',
-    description: 'Los tatuajes temporales son una excelente forma de experimentar con el arte corporal sin comprometerte a nada permanente. Ideales para eventos especiales, cambios de estilo a corto plazo o para probar diseños antes de tatuarte definitivamente.',
-    cta: 'Pruébalo',
-    image: '/placeholders/service-temporary.webp',
-    bgColor: 'light',
-  },
-  {
-    id: 'minimal',
-    title: 'Tatuajes Minimalistas',
-    description: 'Los tatuajes minimalistas se enfocan en la simplicidad y elegancia. Usan líneas limpias, símbolos pequeños y detalles sutiles para crear diseños atemporales que son perfectos para quienes prefieren un look más discreto.',
-    cta: 'Empecemos Simple',
-    image: '/placeholders/service-minimal.webp',
-    bgColor: 'dark',
-  },
-  {
-    id: 'lettering',
-    title: 'Tatuajes de Lettering',
-    description: 'Los tatuajes de lettering presentan palabras significativas, nombres o frases expresadas a través de tipografías personalizadas y creativas. Una forma poderosa de llevar un mensaje, emoción o historia personal contigo.',
-    cta: 'Diseña el Tuyo',
-    image: '/placeholders/service-lettering.webp',
-    bgColor: 'light',
-  },
-  {
-    id: 'full-coverage',
-    title: 'Cobertura Completa',
-    description: 'Los tatuajes de cobertura completa son obras de arte a gran escala que ocupan áreas significativas del cuerpo. Estos diseños completos cuentan historias enteras y muestran el pico del arte del tatuaje.',
-    cta: 'A lo Grande',
-    image: '/placeholders/service-full.webp',
-    bgColor: 'dark',
-  },
+  { label: 'Contacto', href: '#contact' },
 ] as const;
 
 // Artistas del estudio
@@ -84,7 +49,7 @@ export const ARTISTS = [
   {
     id: 'jordan-lee',
     name: 'Jordan Lee',
-    role: 'Tatuador/a',
+    role: 'Tatuador',
     image: '/placeholders/team-jordan.webp',
   },
   {
@@ -96,7 +61,7 @@ export const ARTISTS = [
   {
     id: 'riley-chen',
     name: 'Riley Chen',
-    role: 'Artista Invitado/a',
+    role: 'Artista Invitada',
     image: '/placeholders/team-riley.webp',
   },
 ] as const;
@@ -129,19 +94,22 @@ export const TESTIMONIALS = [
   },
 ] as const;
 
+// URL de Aurora33: destino de los CTAs de contacto y de los iconos sociales
+export const AURORA33_URL = 'https://aurora33.org/';
+
 // Información de contacto
 export const CONTACT_INFO = {
   address: 'Calle Principal 123, Zona Rosa, CDMX',
-  phone: '+52 55 1234 5678',
-  email: 'contacto@vitaink.mx',
+  whatsappUrl: 'https://wa.me/5215574533388?text=Hola%2C%20me%20interesa%20saber%20m%C3%A1s%20sobre%20los%20servicios%20de%20Aurora33.',
+  email: 'hola@aurora33.org',
   mapsUrl: 'https://maps.google.com/?q=Calle+Principal+123,+Zona+Rosa,+CDMX',
 } as const;
 
-// Redes sociales
+// Redes sociales: todas apuntan a Aurora33
 export const SOCIAL_LINKS = [
-  { name: 'Facebook', href: '#', icon: 'facebook' },
-  { name: 'Instagram', href: '#', icon: 'instagram' },
-  { name: 'X (Twitter)', href: 'https://x.com/', icon: 'x' },
-  { name: 'LinkedIn', href: '#', icon: 'linkedin' },
-  { name: 'YouTube', href: '#', icon: 'youtube' },
+  { name: 'Facebook', href: AURORA33_URL, icon: 'facebook' },
+  { name: 'Instagram', href: AURORA33_URL, icon: 'instagram' },
+  { name: 'X (Twitter)', href: AURORA33_URL, icon: 'x' },
+  { name: 'LinkedIn', href: AURORA33_URL, icon: 'linkedin' },
+  { name: 'YouTube', href: AURORA33_URL, icon: 'youtube' },
 ] as const;

@@ -34,8 +34,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Sin scroll-behavior: smooth — Lenis maneja el smooth scrolling
+   y ambos a la vez causan conflictos (doble easing, saltos) */
 html {
-  scroll-behavior: smooth;
   overflow-x: hidden;
 }
 

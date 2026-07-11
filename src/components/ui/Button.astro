@@ -8,6 +8,7 @@ import { cn } from '../../lib/utils';
 interface Props {
   variant?: 'primary' | 'secondary' | 'alternate';
   href?: string;
+  target?: '_blank';
   class?: string;
   type?: 'button' | 'submit' | 'reset';
 }
@@ -15,6 +16,7 @@ interface Props {
 const {
   variant = 'primary',
   href,
+  target,
   class: className,
   type = 'button'
 } = Astro.props;
@@ -34,6 +36,8 @@ const Tag = href ? 'a' : 'button';
 
 <Tag
   href={href}
+  target={target}
+  rel={target === '_blank' ? 'noopener noreferrer' : undefined}
   class={buttonClasses}
   type={!href ? type : undefined}
 >

@@ -3,7 +3,7 @@
  * Header/Navbar con navegación fija
  * Incluye logo, links de navegación, botón CTA y menú móvil
  */
-import { NAV_LINKS } from '../../lib/constants';
+import { NAV_LINKS, AURORA33_URL } from '../../lib/constants';
 import Button from '../ui/Button.astro';
 import MobileMenu from './MobileMenu';
 ---
@@ -40,7 +40,7 @@ import MobileMenu from './MobileMenu';
 
       {/* CTA Button Desktop */}
       <div class="hidden lg:block">
-        <Button variant="primary" href="#contact">
+        <Button variant="primary" href={AURORA33_URL} target="_blank">
           Reservar
         </Button>
       </div>

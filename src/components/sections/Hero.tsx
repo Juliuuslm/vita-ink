@@ -4,32 +4,39 @@
  */
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { AURORA33_URL } from '../../lib/constants';
 
 // Configuración de columnas de imágenes (4 imágenes por columna)
+// direction: 1 = hacia abajo, -1 = hacia arriba (alternadas para el efecto marquee)
 const COLUMNS = [
   {
     id: 1,
     duration: 20, // Duración en segundos (velocidad del marquee)
+    direction: -1,
     images: ['hero-col-1a', 'hero-col-1b', 'hero-col-1c', 'hero-col-1d'],
   },
   {
     id: 2,
     duration: 25, // Velocidad diferente
+    direction: 1,
     images: ['hero-col-2a', 'hero-col-2b', 'hero-col-2c', 'hero-col-2d'],
   },
   {
     id: 3,
     duration: 20,
+    direction: -1,
     images: ['hero-col-3a', 'hero-col-3b', 'hero-col-3c', 'hero-col-3d'],
   },
   {
     id: 4,
     duration: 25,
+    direction: 1,
     images: ['hero-col-4a', 'hero-col-4b', 'hero-col-4c', 'hero-col-4d'],
   },
   {
     id: 5,
     duration: 20,
+    direction: -1,
     images: ['hero-col-5a', 'hero-col-5b', 'hero-col-5c', 'hero-col-5d'],
   },
 ];
@@ -42,25 +49,12 @@ export default function Hero() {
   useEffect(() => {
     if (!heroRef.current) return;
 
-    // Función para esperar a que todas las imágenes carguen
-    const waitForImages = (): Promise<void> => {
-      const images = Array.from(heroRef.current!.querySelectorAll('img'));
-      const promises = images.map((img) => {
-        if (img.complete) return Promise.resolve();
-        return new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-          img.addEventListener('error', () => resolve(), { once: true });
-        });
-      });
-      return Promise.all(promises).then(() => {});
-    };
-
+    // NO esperamos a que carguen las imágenes: los wrappers tienen aspect-[3/4]
+    // fijo así que el layout (scrollHeight) es correcto desde el primer render.
+    // Esperar imágenes lazy fuera de viewport bloquearía la animación para siempre.
     const setupAnimations = async () => {
-      // Esperar a que las imágenes carguen antes de calcular alturas
-      await waitForImages();
-
-      // Pequeño delay adicional para asegurar el layout
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Un frame para asegurar que el layout está pintado
+      await new Promise((resolve) => requestAnimationFrame(resolve));
 
       const ctx = gsap.context(() => {
         // Animación de fade-in para el contenido central
@@ -89,37 +83,27 @@ export default function Hero() {
             // Calcular gap según breakpoint (gap-3 en mobile, sm:gap-4 en desktop)
             const gap = window.innerWidth >= 640 ? 16 : 12; // sm:gap-4 = 1rem = 16px, gap-3 = 0.75rem = 12px
 
-            // Usar scrollHeight para calcular la altura total, luego dividir por 2
-            // IMPORTANTE: scrollHeight NO incluye el gap entre las dos listas, así que lo agregamos
+            // Período del loop = altura de UNA lista + el gap que la separa de la copia.
+            // La columna tiene 2 listas de 4 items (8 items, 7 gaps internos):
+            // scrollHeight = 8h + 7g, así que una lista + su gap = (scrollHeight + gap) / 2
             const totalHeight = (columnElement as HTMLElement).scrollHeight;
-            const contentHeight = (totalHeight / 2) + gap;
-
-            console.log(`[Hero Column ${column.id}]`, {
-              totalHeight,
-              gap,
-              contentHeight,
-              duration: column.duration
-            });
+            const period = (totalHeight + gap) / 2;
 
             // Resetear posición inicial
             gsap.set(columnElement, { y: 0 });
 
-            // Animación infinita seamless usando modulo wrapping:
-            // En lugar de usar repeat: -1 que causa saltos visuales,
-            // usamos un modifier con modulo para wrap continuo sin discontinuidades
+            // Marquee infinito seamless: tween relativo de un período completo con
+            // wrap en [-period, 0) para que el loop no tenga discontinuidades.
+            // direction -1 = sube, 1 = baja.
+            const wrap = gsap.utils.wrap(-period, 0);
             gsap.to(columnElement, {
-              y: -contentHeight * 100, // Target muy largo (100 ciclos)
-              duration: column.duration * 100, // Duración proporcional
+              y: column.direction === -1 ? `-=${period}` : `+=${period}`,
+              duration: column.duration,
               ease: 'none',
               repeat: -1,
               modifiers: {
-                y: (y) => {
-                  // Wrap seamless: cuando y llega a -contentHeight, vuelve a 0 matemáticamente
-                  const numericY = parseFloat(y);
-                  const wrapped = numericY % -contentHeight;
-                  return `${wrapped}px`;
-                }
-              }
+                y: gsap.utils.unitize(wrap),
+              },
             });
           }
         });
@@ -242,7 +226,9 @@ export default function Hero() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <a
-            href="#contact"
+            href={AURORA33_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-block bg-[var(--color-accent-gold)] text-[var(--color-bg-dark)] px-8 py-4 rounded-full font-semibold hover:bg-[var(--color-accent-gold-hover)] transition-all duration-300 hover:-translate-y-1 w-full sm:w-auto text-center"
           >
             ¡Estoy Listo/a!

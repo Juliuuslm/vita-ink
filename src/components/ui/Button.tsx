@@ -9,6 +9,7 @@ interface ButtonProps {
   variant?: 'primary' | 'secondary' | 'outline';
   size?: 'small' | 'medium' | 'large';
   href?: string;
+  target?: '_blank';
   onClick?: () => void;
   className?: string;
   type?: 'button' | 'submit' | 'reset';
@@ -20,6 +21,7 @@ export default function Button({
   variant = 'primary',
   size = 'medium',
   href,
+  target,
   onClick,
   className = '',
   type = 'button',
@@ -56,7 +58,13 @@ export default function Button({
   // Si es un link
   if (href && !disabled) {
     return (
-      <a href={href} className={allClasses} onClick={onClick}>
+      <a
+        href={href}
+        target={target}
+        rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+        className={allClasses}
+        onClick={onClick}
+      >
         {children}
       </a>
     );

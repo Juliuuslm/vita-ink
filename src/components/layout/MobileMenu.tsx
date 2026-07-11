@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { NAV_LINKS } from '../../lib/constants';
+import { NAV_LINKS, AURORA33_URL } from '../../lib/constants';
 
 export default function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -122,7 +122,9 @@ export default function MobileMenu() {
 
           <div className="mt-8 pt-8 border-t border-white/10">
             <a
-              href="#contact"
+              href={AURORA33_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={handleLinkClick}
               className="block w-full text-center bg-[var(--color-accent-gold)] text-[var(--color-bg-dark)] py-3 px-6 rounded-full font-semibold hover:bg-[var(--color-accent-gold-hover)] transition-colors duration-300"
             >
