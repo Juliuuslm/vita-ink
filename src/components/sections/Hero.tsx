@@ -6,6 +6,12 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { AURORA33_URL } from '../../lib/constants';
 
+// Cuántas veces se repite la lista de 4 imágenes por columna en el DOM.
+// Necesita cubrir min-h-screen con margen incluso en mobile (columnas angostas
+// = imágenes cortas = "período" del loop chico): con 4 copias sobra en
+// cualquier viewport realista.
+const HERO_LIST_COPIES = 4;
+
 // Configuración de columnas de imágenes (4 imágenes por columna)
 // direction: 1 = hacia abajo, -1 = hacia arriba (alternadas para el efecto marquee)
 const COLUMNS = [
@@ -80,22 +86,32 @@ export default function Hero() {
           );
 
           if (columnElement) {
-            // Calcular gap según breakpoint (gap-3 en mobile, sm:gap-4 en desktop)
-            const gap = window.innerWidth >= 640 ? 16 : 12; // sm:gap-4 = 1rem = 16px, gap-3 = 0.75rem = 12px
+            // Período del loop = distancia exacta entre el inicio de la lista 1 y
+            // el inicio de la lista 2 (medido en el DOM, no calculado a mano:
+            // así es correcto sin importar gap/breakpoint/redondeos de subpíxel).
+            const firstItem = columnElement.querySelector('[data-list="first"]');
+            const secondItem = columnElement.querySelector('[data-list="second"]');
+            if (!firstItem || !secondItem) return;
+            const period =
+              secondItem.getBoundingClientRect().top -
+              firstItem.getBoundingClientRect().top;
 
-            // Período del loop = altura de UNA lista + el gap que la separa de la copia.
-            // La columna tiene 2 listas de 4 items (8 items, 7 gaps internos):
-            // scrollHeight = 8h + 7g, así que una lista + su gap = (scrollHeight + gap) / 2
-            const totalHeight = (columnElement as HTMLElement).scrollHeight;
-            const period = (totalHeight + gap) / 2;
+            // El DOM de la columna solo tiene contenido HACIA ABAJO del origen
+            // (varias copias apiladas desde y=0 hasta totalHeight) — no existe
+            // nada en coordenadas negativas por encima. Si `y` llega a ser
+            // positivo en algún momento, la ventana visible necesita mostrar
+            // contenido "por encima del origen" que no existe: espacio negro
+            // creciente hasta el salto. Por eso `y` debe quedarse SIEMPRE en
+            // [-period, 0], sin importar la dirección visual:
+            // - direction -1 (sube): arranca en 0, anima hacia -period.
+            // - direction  1 (baja): arranca en -period, anima de vuelta a 0
+            //   (mismo tramo [-period, 0], recorrido al revés en el tiempo).
+            gsap.set(columnElement, { y: column.direction === -1 ? 0 : -period });
 
-            // Resetear posición inicial
-            gsap.set(columnElement, { y: 0 });
-
-            // Marquee infinito seamless: tween relativo de un período completo con
-            // wrap en [-period, 0) para que el loop no tenga discontinuidades.
-            // direction -1 = sube, 1 = baja.
+            // Marquee infinito seamless: tween relativo de un período completo,
+            // con wrap en [-period, 0) para que el loop no tenga discontinuidades.
             const wrap = gsap.utils.wrap(-period, 0);
+
             gsap.to(columnElement, {
               y: column.direction === -1 ? `-=${period}` : `+=${period}`,
               duration: column.duration,
@@ -166,41 +182,33 @@ export default function Hero() {
             data-column={column.id}
             className="flex-1 flex flex-col gap-3 sm:gap-4 will-change-transform"
           >
-            {/* Primera lista de imágenes */}
-            {column.images.map((img, index) => (
-              <div
-                key={`${img}-first`}
-                data-list="first"
-                className="relative w-full aspect-[3/4] flex-shrink-0"
-              >
-                <div className="absolute inset-0 bg-gray-800 rounded-lg overflow-hidden">
-                  <img
-                    src={`/placeholders/${img}.webp`}
-                    alt={`Hero image ${img}`}
-                    className="w-full h-full object-cover"
-                    loading={index === 0 ? "eager" : "lazy"}
-                  />
+            {/* La lista se repite HERO_LIST_COPIES veces para el loop infinito.
+                En mobile hay 5 columnas angostas con imágenes cortas, así que
+                el "período" (altura de una lista) puede ser más chico que la
+                pantalla (min-h-screen) — con pocas copias el wrap dejaba ver
+                fondo negro al llegar al borde del ciclo. Solo las primeras dos
+                copias necesitan el data-list "first"/"second" (el cálculo del
+                período mide la distancia entre ellas); el resto es relleno. */}
+            {Array.from({ length: HERO_LIST_COPIES }).map((_, copyIndex) =>
+              column.images.map((img, index) => (
+                <div
+                  key={`${img}-copy${copyIndex}`}
+                  data-list={
+                    copyIndex === 0 ? 'first' : copyIndex === 1 ? 'second' : undefined
+                  }
+                  className="relative w-full aspect-[3/4] flex-shrink-0"
+                >
+                  <div className="absolute inset-0 bg-gray-800 rounded-lg overflow-hidden">
+                    <img
+                      src={`/placeholders/${img}.webp`}
+                      alt={`Hero image ${img}`}
+                      className="w-full h-full object-cover"
+                      loading={copyIndex === 0 && index === 0 ? 'eager' : 'lazy'}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
-
-            {/* Segunda lista de imágenes (duplicada para loop infinito) */}
-            {column.images.map((img, index) => (
-              <div
-                key={`${img}-second`}
-                data-list="second"
-                className="relative w-full aspect-[3/4] flex-shrink-0"
-              >
-                <div className="absolute inset-0 bg-gray-800 rounded-lg overflow-hidden">
-                  <img
-                    src={`/placeholders/${img}.webp`}
-                    alt={`Hero image ${img}`}
-                    className="w-full h-full object-cover"
-                    loading={index === 0 ? "eager" : "lazy"}
-                  />
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         ))}
       </div>
