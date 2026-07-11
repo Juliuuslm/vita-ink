@@ -42,7 +42,6 @@ export default function Contact() {
     e.preventDefault();
 
     // Simulación de envío (en producción conectar a API)
-    console.log('Form submitted:', formData);
 
     // Mostrar mensaje de éxito
     setFormStatus('success');

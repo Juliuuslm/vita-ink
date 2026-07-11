@@ -3,7 +3,22 @@
  * Footer Component
  * 3 secciones: Info + Navigation | Logo | Copyright
  */
-import { CONTACT_INFO, SOCIAL_LINKS, NAV_LINKS } from '../../lib/constants';
+import { CONTACT_INFO, SOCIAL_LINKS } from '../../lib/constants';
+
+const currentYear = new Date().getFullYear();
+
+// SVG paths reales por red social (viewBox 0 0 24 24)
+const SOCIAL_ICON_PATHS: Record<string, string> = {
+  facebook:
+    'M22 12.06C22 6.505 17.523 2 12 2S2 6.505 2 12.06c0 5.02 3.657 9.184 8.438 9.94v-7.03H7.898v-2.91h2.54V9.845c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562v1.877h2.773l-.443 2.91h-2.33V22c4.78-.756 8.437-4.92 8.437-9.94Z',
+  instagram:
+    'M12 2c-2.72 0-3.06.012-4.123.06-1.062.05-1.79.218-2.425.465a4.9 4.9 0 0 0-1.771 1.153A4.9 4.9 0 0 0 2.526 5.45c-.247.636-.415 1.363-.465 2.425C2.012 8.94 2 9.28 2 12s.012 3.06.06 4.123c.05 1.062.218 1.79.465 2.425a4.9 4.9 0 0 0 1.153 1.771 4.9 4.9 0 0 0 1.771 1.153c.636.247 1.363.415 2.425.465C8.94 21.988 9.28 22 12 22s3.06-.012 4.123-.06c1.062-.05 1.79-.218 2.425-.465a4.9 4.9 0 0 0 1.771-1.153 4.9 4.9 0 0 0 1.153-1.771c.247-.636.415-1.363.465-2.425.048-1.063.06-1.403.06-4.123s-.012-3.06-.06-4.123c-.05-1.062-.218-1.79-.465-2.425a4.9 4.9 0 0 0-1.153-1.771A4.9 4.9 0 0 0 18.548 2.53c-.636-.247-1.363-.415-2.425-.465C15.06 2.012 14.72 2 12 2Zm0 1.802c2.67 0 2.987.01 4.042.058.976.045 1.505.207 1.858.344.467.182.8.399 1.15.748.35.35.566.683.748 1.15.137.353.3.882.344 1.858.048 1.055.058 1.372.058 4.042s-.01 2.987-.058 4.042c-.045.976-.207 1.505-.344 1.858a3.1 3.1 0 0 1-.748 1.15 3.1 3.1 0 0 1-1.15.748c-.353.137-.882.3-1.858.344-1.054.048-1.372.058-4.042.058s-2.988-.01-4.042-.058c-.976-.045-1.505-.207-1.858-.344a3.1 3.1 0 0 1-1.15-.748 3.1 3.1 0 0 1-.748-1.15c-.137-.353-.3-.882-.344-1.858-.048-1.055-.058-1.372-.058-4.042s.01-2.987.058-4.042c.045-.976.207-1.505.344-1.858.182-.467.399-.8.748-1.15.35-.35.683-.566 1.15-.748.353-.137.882-.3 1.858-.344 1.054-.048 1.372-.058 4.042-.058Zm0 3.063a5.135 5.135 0 1 0 0 10.27 5.135 5.135 0 0 0 0-10.27Zm0 8.469a3.334 3.334 0 1 1 0-6.668 3.334 3.334 0 0 1 0 6.668Zm5.338-8.671a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Z',
+  x: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231ZM17.083 19.77h1.833L7.084 4.126H5.117Z',
+  linkedin:
+    'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.446-2.136 2.94v5.666H9.351V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM7.114 20.452H3.558V9h3.556v11.452Z',
+  youtube:
+    'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z',
+};
 ---
 
 <footer class="footer-component bg-[var(--color-bg-dark)] text-[var(--color-text-primary)]">
@@ -22,10 +37,12 @@ import { CONTACT_INFO, SOCIAL_LINKS, NAV_LINKS } from '../../lib/constants';
           <div>
             <p class="text-sm text-[var(--color-text-secondary)] mb-1">Contacto:</p>
             <a
-              href={`tel:${CONTACT_INFO.phone}`}
+              href={CONTACT_INFO.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               class="text-sm text-[var(--color-accent-gold)] hover:text-[var(--color-accent-gold-hover)] transition-colors block"
             >
-              {CONTACT_INFO.phone}
+              WhatsApp
             </a>
             <a
               href={`mailto:${CONTACT_INFO.email}`}
@@ -47,8 +64,14 @@ import { CONTACT_INFO, SOCIAL_LINKS, NAV_LINKS } from '../../lib/constants';
                 rel="noopener noreferrer"
                 class="w-10 h-10 rounded-full border-2 border-[var(--color-accent-gold)] text-[var(--color-accent-gold)] hover:bg-[var(--color-accent-gold)] hover:text-[var(--color-bg-dark)] transition-all duration-300 flex items-center justify-center"
               >
-                {/* Placeholder icon - usar SVG real en producción */}
-                <span class="text-xs font-bold">{social.icon.charAt(0).toUpperCase()}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="w-4 h-4"
+                  aria-hidden="true"
+                >
+                  <path d={SOCIAL_ICON_PATHS[social.icon]} />
+                </svg>
               </a>
             ))
           }
@@ -66,7 +89,7 @@ import { CONTACT_INFO, SOCIAL_LINKS, NAV_LINKS } from '../../lib/constants';
             Nosotros
           </a>
           <a href="#offerings" class="footer-link text-sm text-[var(--color-text-primary)] hover:text-[var(--color-accent-gold)] transition-colors">
-            Nuestros Servicios
+            Servicios
           </a>
           <a href="#artists" class="footer-link text-sm text-[var(--color-text-primary)] hover:text-[var(--color-accent-gold)] transition-colors">
             Artistas
@@ -102,32 +125,26 @@ import { CONTACT_INFO, SOCIAL_LINKS, NAV_LINKS } from '../../lib/constants';
     <!-- Divider -->
     <div class="border-t border-[var(--color-text-primary)]/20 my-8"></div>
 
-    <!-- Sección 3: Copyright + Legal Links -->
-    <div class="footer-bottom flex flex-col md:flex-row justify-between items-center gap-6">
+    <!-- Sección 3: Copyright -->
+    <div class="footer-bottom flex items-center justify-center text-center">
       <div class="footer-credit text-sm text-[var(--color-text-secondary)]">
-        © 2025 Estudio de Tatuajes. Todos los derechos reservados.
+        © {currentYear} Estudio de Tatuajes. Todos los derechos reservados.
       </div>
+    </div>
 
-      <div class="footer-legal-links flex gap-6">
+    <!-- Crédito de desarrollo -->
+    <div class="footer-dev-credit text-center mt-8">
+      <p class="text-sm text-[var(--color-text-secondary)]">
+        Built by
         <a
-          href="/styleguide"
-          class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-accent-gold)] transition-colors"
+          href="https://aurora33.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-bold text-[var(--color-accent-gold)] hover:text-[var(--color-accent-gold-hover)] transition-colors"
         >
-          Guía de Estilo
+          Aurora33
         </a>
-        <a
-          href="/changelog"
-          class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-accent-gold)] transition-colors"
-        >
-          Cambios
-        </a>
-        <a
-          href="/license"
-          class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-accent-gold)] transition-colors"
-        >
-          Licencia
-        </a>
-      </div>
+      </p>
     </div>
   </div>
 </footer>

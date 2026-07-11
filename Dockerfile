@@ -6,11 +6,12 @@ FROM node:20-alpine AS builder
 # Set working directory
 WORKDIR /app
 
-# Install pnpm
-RUN npm install -g pnpm@latest
+# Install pnpm (pinned: pnpm 11+ requires Node 22+, builder image is Node 20)
+RUN npm install -g pnpm@10
 
-# Copy package files
-COPY package.json pnpm-lock.yaml ./
+# Copy package files (pnpm-workspace.yaml carries the onlyBuiltDependencies
+# allowlist for native postinstall scripts like sharp/esbuild)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Install dependencies with frozen lockfile
 RUN pnpm install --frozen-lockfile

@@ -43,40 +43,9 @@ export default function Gallery() {
   useEffect(() => {
     if (!sectionRef.current || !trackRef.current) return;
 
-    // Importar ScrollTrigger dinámicamente para evitar problemas SSR
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
     let ScrollTrigger: any;
-
-    const initScrollTrigger = async () => {
-      const module = await import('gsap/ScrollTrigger');
-      ScrollTrigger = module.default;
-      gsap.registerPlugin(ScrollTrigger);
-    };
-
-    initScrollTrigger().catch(() => {
-      console.warn('[Gallery] ScrollTrigger initialization failed');
-    });
-
-    // En móvil, no aplicar ScrollTrigger horizontal
-    if (isMobile) {
-      // Solo animación de fade-in del header
-      const section = sectionRef.current;
-      const ctx = gsap.context(() => {
-        gsap.from('.gallery-header-animate', {
-          opacity: 0,
-          y: 30,
-          duration: 0.8,
-          stagger: 0.15,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        });
-      }, section);
-
-      return () => ctx.revert();
-    }
 
     // Esperar a que todas las imágenes carguen antes de medir
     const waitImagesLoaded = async (container: HTMLElement) => {
@@ -97,10 +66,42 @@ export default function Gallery() {
       const track = trackRef.current;
       if (!section || !track) return;
 
-      // Esperar a que las imágenes carguen
-      await waitImagesLoaded(track);
+      // Importar y registrar ScrollTrigger ANTES de crear cualquier tween
+      // (dinámico para evitar problemas SSR)
+      try {
+        const module = await import('gsap/ScrollTrigger');
+        ScrollTrigger = module.ScrollTrigger ?? module.default;
+        gsap.registerPlugin(ScrollTrigger);
+      } catch {
+        console.warn('[Gallery] ScrollTrigger initialization failed');
+        return;
+      }
 
-      // Crear contexto GSAP para cleanup fácil
+      // En móvil solo fade-in del header, sin scroll horizontal
+      if (isMobile) {
+        if (cancelled) return;
+        const ctx = gsap.context(() => {
+          gsap.from('.gallery-header-animate', {
+            opacity: 0,
+            y: 30,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              toggleActions: 'play none none none',
+            },
+          });
+        }, section);
+        cleanup = () => ctx.revert();
+        return;
+      }
+
+      // Esperar a que las imágenes carguen (afectan el layout de la página)
+      await waitImagesLoaded(track);
+      if (cancelled) return;
+
       const ctx = gsap.context(() => {
         // Header fade-in
         gsap.from('.gallery-header-animate', {
@@ -116,73 +117,53 @@ export default function Gallery() {
           },
         });
 
-        // Calcular la distancia total de scroll horizontal
+        // Distancia total de scroll horizontal
         const getDistance = () => {
-          const trackWidth = track.scrollWidth;
-          const viewportWidth = window.innerWidth;
-          const distance = Math.max(0, trackWidth - viewportWidth);
-
-          // Debug info
-          console.log('[Gallery ScrollTrigger]', {
-            trackWidth,
-            viewportWidth,
-            distance,
-            willScroll: distance > 0
-          });
-
-          return distance;
+          const track = trackRef.current;
+          if (!track) return 0;
+          return Math.max(0, track.scrollWidth - window.innerWidth);
         };
 
-        const distance = getDistance();
-
         // Solo crear animación si hay contenido que scrollear
-        if (distance > 0) {
-          const animation = gsap.to(track, {
+        if (getDistance() > 0) {
+          gsap.to(track, {
             x: () => -getDistance(),
             ease: 'none',
             scrollTrigger: {
               trigger: section,
-              start: 'top 20%', // Buffer de entrada para transición suave
-              end: () => `+=${getDistance() + window.innerHeight * 0.1}`, // Buffer de salida (10vh)
-              scrub: 1, // Balance entre suavidad y responsividad
+              // 'top top': la sección ocupa el viewport completo al pinnear,
+              // sin hueco arriba ni contenido sobrante que salte al despinear
+              start: 'top top',
+              // Distancia de scroll = distancia horizontal exacta (mapeo 1:1)
+              end: () => `+=${getDistance()}`,
+              scrub: 1,
               pin: true,
-              pinSpacing: true, // CRÍTICO: true previene doble scroll
-              anticipatePin: 0,
+              pinSpacing: true, // previene doble scroll
+              anticipatePin: 1, // evita el salto visual al momento de pinnear
               invalidateOnRefresh: true,
-              markers: false, // Desactivado para producción
-              onUpdate: (self) => {
-                console.log('[ScrollTrigger] Progress:', self.progress);
-              }
             },
           });
-
-          console.log('[Gallery] ScrollTrigger animation created');
-        } else {
-          console.warn('[Gallery] No se creó animación - distance:', distance);
         }
       }, section);
 
-      // Cleanup
-      return () => ctx.revert();
+      cleanup = () => ctx.revert();
+
+      // Las imágenes ya cargadas pueden haber cambiado el layout: recalcular
+      ScrollTrigger.refresh();
     };
 
-    let cleanup: (() => void) | undefined;
-    setupAnimation().then((fn) => {
-      cleanup = fn;
-    });
+    setupAnimation();
 
     // Recalcular en resize
     const handleResize = () => {
-      ScrollTrigger.refresh();
+      ScrollTrigger?.refresh();
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
-      cleanup?.();
+      cancelled = true;
       window.removeEventListener('resize', handleResize);
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.trigger === sectionRef.current) st.kill();
-      });
+      cleanup?.();
     };
   }, [isMobile]);
 
@@ -190,7 +171,9 @@ export default function Gallery() {
     <section
       id="gallery"
       ref={sectionRef}
-      className="section-spacing bg-[var(--color-bg-light)] overflow-hidden pb-[15vh]"
+      // En desktop la sección mide exactamente 100vh (contenido centrado) para que
+      // el pin de ScrollTrigger no deje contenido sobrante que salte al despinear
+      className="section-spacing bg-[var(--color-bg-light)] overflow-hidden md:py-0 md:min-h-screen md:h-screen md:flex md:flex-col md:justify-center"
     >
       {/* Header dentro del container */}
       <div className="container-custom">

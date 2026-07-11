@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { AURORA33_URL } from '../../lib/constants';
 
 const ABOUT_ITEMS = [
   {
@@ -108,7 +109,9 @@ export default function About() {
             </p>
             <div className="about-header-animate">
               <a
-                href="#contact"
+                href={AURORA33_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-block bg-[var(--color-accent-gold)] text-[var(--color-bg-dark)] px-8 py-4 rounded-full font-semibold hover:bg-[var(--color-accent-gold-hover)] transition-all duration-300 hover:-translate-y-1"
               >
                 Empecemos
